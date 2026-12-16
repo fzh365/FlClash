@@ -158,10 +158,6 @@ class Bootstrap {
       _container.read(profilesActionProvider.notifier).autoUpdateProfiles(),
     );
     unawaited(
-      _container.read(commonActionProvider.notifier).settleUpdateDownloads(),
-    );
-    unawaited(_container.read(commonActionProvider.notifier).autoCheckUpdate());
-    unawaited(
       autoLaunch?.updateStatus(_container.read(appSettingProvider).autoLaunch),
     );
     if (!_container.read(appSettingProvider).silentLaunch) {

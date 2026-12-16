@@ -33,11 +33,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.follow.clash"
+        applicationId = "com.follow.clash95"
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionName = "0.9.5.1"
     }
 
     signingConfigs {
