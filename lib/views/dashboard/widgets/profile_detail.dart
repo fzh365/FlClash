@@ -8,6 +8,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/views/profiles/preview.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/proxies/providers.dart';
@@ -36,6 +37,17 @@ void showProfilesSheet(BuildContext context) {
     context,
     builder: (_) => const ProfilesView(picker: true),
   );
+}
+
+void showCurrentProfileSheet(BuildContext context, Profile? profile) {
+  switch (profile) {
+    case null:
+      showProfilesSheet(context);
+    case Profile(type: ProfileType.custom, :final id):
+      showCustomProfileSheet(context, id);
+    case _:
+      showProfileDetailSheet(context);
+  }
 }
 
 typedef ProfileStats = ({int groups, int proxies, int rules, int providers});

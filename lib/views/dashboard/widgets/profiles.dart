@@ -8,7 +8,6 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
-import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,17 +41,6 @@ int _daysLeft(DateTime expiry) =>
 
 String _expiryText(BuildContext context, DateTime expiry) =>
     context.appLocalizations.profileExpiresIn(expiry.show, _daysLeft(expiry));
-
-void _openProfile(BuildContext context, Profile? profile) {
-  switch (profile) {
-    case null:
-      showProfilesSheet(context);
-    case Profile(type: ProfileType.custom, :final id):
-      showCustomProfileSheet(context, id);
-    case _:
-      showProfileDetailSheet(context);
-  }
-}
 
 const _nearlyUsedShare = 0.9;
 
@@ -135,7 +123,7 @@ class ProfilesCard extends ConsumerWidget {
     return DashboardCard(
       semanticLabel: appLocalizations.profile,
       onTap: mobile || profile == null
-          ? () => _openProfile(context, profile)
+          ? () => showCurrentProfileSheet(context, profile)
           : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,7 +148,8 @@ class ProfilesCard extends ConsumerWidget {
                         tooltip: appLocalizations.details(
                           appLocalizations.profile,
                         ),
-                        onPressed: () => _openProfile(context, profile),
+                        onPressed: () =>
+                            showCurrentProfileSheet(context, profile),
                       ),
                     ],
                   ),

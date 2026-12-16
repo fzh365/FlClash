@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/dashboard/widgets/profile_detail.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -132,6 +133,10 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
     ref.read(queryProvider(QueryTag.proxies).notifier).value = value;
   }
 
+  void _handleOpenProfile() {
+    showCurrentProfileSheet(context, ref.read(currentProfileProvider));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -169,6 +174,12 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
               _proxiesTabKey.currentState?.scrollToGroupSelected();
             },
             tooltip: context.appLocalizations.scrollToSelected,
+          ),
+        if (!picker)
+          IconButtonData(
+            glyph: AppGlyphs.profiles,
+            onPressed: _handleOpenProfile,
+            tooltip: context.appLocalizations.profile,
           ),
       ],
       menuItems: picker ? const [] : _buildMenuItems(context, style),
