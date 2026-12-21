@@ -1,0 +1,83 @@
+name: Sync mihomo Core
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag, or commit in forked Clash.Meta to track
+        type: string
+        default: FlClash
+
+permissions:
+  contents: write
+
+env:
+  GO_VERSION: '1.27.1'
+
+jobs:
+  sync-core:
+    name: Update Clash.Meta submodule and Go deps
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: core/go.sum
+
+      - name: Update core/Clash.Meta submodule
+        id: update
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          git -C core/Clash.Meta fetch --tags origin "$REF"
+          git -C core/Clash.Meta checkout FETCH_HEAD
+          NEW_SHA="$(git -C core/Clash.Meta rev-parse --short HEAD)"
+          VERSION="$(git -C core/Clash.Meta describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          if [ -n "$VERSION" ]; then
+            sed -i "s/^core_version:.*/core_version: ${VERSION}/" build_config.yaml
+          else
+            VERSION="$(sed -n 's/^core_version: *//p' build_config.yaml)"
+          fi
+          echo "sha=$NEW_SHA" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Tidy Go dependencies
+        working-directory: core
+        run: go mod tidy
+
+      - name: Validate Go core wrapper and Android library
+        working-directory: core
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          set -euo pipefail
+          go test -count=1 .
+          go vet . ./cmd/...
+          GOOS=linux go vet ./platform
+          tags="$(sed -n 's/^tags: *//p' ../build_config.yaml)"
+          test -n "$tags"
+          GOOS=android GOARCH=arm64 go vet "-tags=$tags" . ./mobile ./tun ./platform
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.update.outputs.version }}
+          SHORT_SHA: ${{ steps.update.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain core/Clash.Meta core/go.mod core/go.sum build_config.yaml)" ]; then
+            echo 'Core submodule and Go deps are already up to date.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add core/Clash.Meta core/go.mod core/go.sum build_config.yaml
+          git commit -m "chore(core): sync mihomo to ${VERSION} (${SHORT_SHA})"
+          git push
